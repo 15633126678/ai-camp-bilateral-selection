@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI共创营 - 导师学生双选系统</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:linear-gradient(135deg,#e8eaf6 0%,#e1bee7 30%,#d1c4e9 60%,#bbdefb 100%);min-height:100vh;color:#1a1a2e;line-height:1.6}
+body::before{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 30% 20%,rgba(103,58,183,0.08) 0%,transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(33,150,243,0.08) 0%,transparent 50%);pointer-events:none;z-index:0}
+.container{max-width:1400px;margin:0 auto;padding:20px 24px;position:relative;z-index:1}
+.header{text-align:center;padding:28px 20px 20px;background:linear-gradient(135deg,#5c6bc0 0%,#7e57c2 50%,#5c6bc0 100%);border-radius:20px;color:#fff;margin-bottom:24px;box-shadow:0 8px 32px rgba(103,58,183,0.25)}
+.header h1{font-size:2rem;font-weight:700;letter-spacing:1px}
+.header p{font-size:0.95rem;opacity:0.85;margin-top:4px}
+
+/* Role Bar */
+.role-bar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:10px 20px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,0.05);flex-wrap:wrap;gap:10px}
+.role-tabs{display:flex;gap:4px;background:#f0edf5;border-radius:10px;padding:3px}
+.role-tab{padding:8px 18px;border:none;border-radius:8px;font-size:0.85rem;font-weight:500;cursor:pointer;font-family:inherit;background:transparent;color:#7c6fa0;transition:all 0.2s}
+.role-tab:hover{color:#5c3d99}
+.role-tab.active{background:#fff;color:#5c6bc0;box-shadow:0 1px 4px rgba(0,0,0,0.08);font-weight:600}
+.role-indicator{font-size:0.85rem;color:#5c3d99;display:flex;align-items:center;gap:6px}
+.btn-logout{padding:6px 14px;border:1px solid #d1c4e9;border-radius:8px;background:#fff;color:#7c6fa0;cursor:pointer;font-size:0.82rem;font-family:inherit;transition:all 0.2s}
+.btn-logout:hover{color:#e65100;border-color:#ffcc80;background:#fff3e0}
+
+/* Modals */
+.modal-overlay{position:fixed;inset:0;background:rgba(30,20,50,0.6);backdrop-filter:blur(6px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.hidden{display:none}
+.login-modal{background:#fff;border-radius:24px;padding:36px 32px 28px;max-width:520px;width:100%;box-shadow:0 24px 64px rgba(30,20,50,0.3);animation:modalIn 0.35s ease-out}
+@keyframes modalIn{from{opacity:0;transform:translateY(30px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.login-modal h2{text-align:center;font-size:1.4rem;color:#3f51b5;margin-bottom:4px}
+.login-modal .subtitle{text-align:center;font-size:0.85rem;color:#999;margin-bottom:24px}
+.role-cards{display:flex;gap:12px;margin-bottom:20px}
+.role-card{flex:1;padding:18px 12px;border-radius:14px;border:2px solid #e8e4f0;text-align:center;cursor:pointer;transition:all 0.2s;background:#fafbff}
+.role-card:hover{border-color:#b39ddb;background:#f5f3ff}
+.role-card.selected{border-color:#7c4dff;background:#ede7f6;box-shadow:0 0 0 4px rgba(124,77,255,0.1)}
+.role-card .rc-icon{font-size:2rem;margin-bottom:6px}
+.role-card .rc-label{font-size:0.9rem;font-weight:600;color:#3f51b5}
+.role-card .rc-hint{font-size:0.73rem;color:#999;margin-top:2px}
+.identity-pick{margin-bottom:20px}
+.identity-pick label{display:block;font-size:0.85rem;font-weight:600;color:#5c3d99;margin-bottom:6px}
+.identity-pick select{width:100%;padding:10px 14px;border:1px solid #d1c4e9;border-radius:10px;font-size:0.9rem;font-family:inherit;outline:none;background:#fff}
+.identity-pick select:focus{border-color:#7c4dff}
+.login-btn{width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#5c6bc0,#7e57c2);color:#fff;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s}
+.login-btn:hover{box-shadow:0 6px 20px rgba(103,58,183,0.35);transform:translateY(-1px)}
+.login-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+.hint-hidden{display:none}
+
+/* Edit / BP Modal */
+.edit-modal-overlay{position:fixed;inset:0;background:rgba(30,20,50,0.5);z-index:10001;display:flex;align-items:center;justify-content:center;padding:20px}
+.edit-modal-overlay.hidden{display:none}
+.edit-modal{background:#fff;border-radius:18px;padding:28px 24px;max-width:500px;width:100%;box-shadow:0 16px 48px rgba(30,20,50,0.25);animation:modalIn 0.3s ease-out;max-height:90vh;overflow-y:auto}
+.edit-modal h3{font-size:1.1rem;color:#3f51b5;margin-bottom:16px}
+.edit-modal .form-group{margin-bottom:12px}
+.edit-modal .form-group label{display:block;font-size:0.85rem;font-weight:600;color:#5c3d99;margin-bottom:4px}
+.edit-modal .form-group input,.edit-modal .form-group textarea{width:100%;padding:9px 12px;border:1px solid #d1c4e9;border-radius:8px;font-size:0.88rem;font-family:inherit;outline:none}
+.edit-modal .form-group input:focus,.edit-modal .form-group textarea:focus{border-color:#7c4dff}
+.edit-modal .form-group textarea{resize:vertical;min-height:60px}
+.edit-modal .form-group input[type=number]{max-width:100px}
+.edit-modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+/* BP Modal */
+.bp-modal{background:#fff;border-radius:18px;padding:28px 24px;max-width:560px;width:100%;box-shadow:0 16px 48px rgba(30,20,50,0.25);animation:modalIn 0.3s ease-out;max-height:90vh;overflow-y:auto}
+.bp-modal h3{font-size:1.15rem;color:#3f51b5;margin-bottom:6px}
+.bp-modal .bp-team-name{font-size:1rem;font-weight:700;color:#1a1a2e;margin-bottom:4px}
+.bp-modal .bp-info-row{display:flex;align-items:center;gap:6px;font-size:0.88rem;color:#7c6fa0;margin-bottom:4px}
+.bp-modal .bp-file-box{background:#f5f3ff;border:1px dashed #d1c4e9;border-radius:12px;padding:20px;text-align:center;margin:16px 0}
+.bp-modal .bp-file-box i{font-size:3rem;color:#7c4dff;margin-bottom:8px;display:block}
+.bp-modal .bp-file-box .bp-filename{font-size:1rem;font-weight:600;color:#3f51b5;word-break:break-all}
+.bp-modal .bp-demo-notice{background:#fff3e0;border:1px solid #ffcc80;border-radius:10px;padding:12px 16px;font-size:0.85rem;color:#e65100;text-align:center}
+.bp-modal .bp-demo-notice i{margin-right:6px}
+
+/* Preference row */
+.pref-row{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-radius:10px;margin-bottom:8px;border:1px solid #e8e4f0;flex-wrap:wrap}
+.pref-row .pref-label{font-weight:700;font-size:0.82rem;min-width:70px}
+.pref-row.pref-1 .pref-label{color:#e65100}
+.pref-row.pref-2 .pref-label{color:#5c6bc0}
+.pref-row.pref-3 .pref-label{color:#0097a7}
+.pref-row select{flex:1;min-width:120px}
+.pref-status{font-size:0.78rem;font-weight:500;white-space:nowrap}
+.pref-status.pending{color:#e65100}
+.pref-status.rejected{color:#c62828}
+.pref-status.accepted{color:#2e7d32}
+.pref-row.disabled{opacity:0.55;pointer-events:none}
+
+.file-upload-area{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f5f3ff;border-radius:10px;border:1px dashed #d1c4e9;margin-bottom:12px;flex-wrap:wrap}
+.file-upload-area .file-name{font-size:0.85rem;color:#5c3d99;flex:1}
+.file-upload-area .file-name i{margin-right:4px}
+
+/* Dashboard */
+.dashboard{background:#fff;border-radius:20px;padding:24px 28px;margin-bottom:24px;box-shadow:0 4px 20px rgba(0,0,0,0.06)}
+.dashboard h2{font-size:1.25rem;font-weight:700;margin-bottom:20px;color:#3f51b5;display:flex;align-items:center;gap:8px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px}
+.stat-card{background:linear-gradient(135deg,#f5f3ff 0%,#ede7f6 100%);border-radius:14px;padding:18px 20px;text-align:center;border:1px solid #e0d4f5;transition:transform 0.2s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card .stat-value{font-size:2rem;font-weight:700;color:#5c3d99}
+.stat-card .stat-label{font-size:0.85rem;color:#7c6fa0;margin-top:2px}
+.stat-card.highlight{background:linear-gradient(135deg,#e8f5e9 0%,#c8e6c9 100%);border-color:#a5d6a7}
+.stat-card.highlight .stat-value{color:#2e7d32}
+.stat-card.warning{background:linear-gradient(135deg,#fff3e0 0%,#ffe0b2 100%);border-color:#ffcc80}
+.stat-card.warning .stat-value{color:#e65100}
+.stat-card.info{background:linear-gradient(135deg,#e3f2fd 0%,#bbdefb 100%);border-color:#90caf9}
+.stat-card.info .stat-value{color:#1565c0}
+.chart-row{display:flex;gap:20px;flex-wrap:wrap;align-items:stretch}
+.chart-container{flex:1;min-width:320px;background:#fafbff;border-radius:14px;padding:16px 20px;border:1px solid #e8e4f0}
+.chart-container h3{font-size:0.95rem;font-weight:600;color:#5c3d99;margin-bottom:8px}
+.chart-container canvas{max-height:260px}
+.hot-mentor-card{flex:0 0 260px;background:linear-gradient(135deg,#fff8e1,#ffecb3);border-radius:14px;padding:20px;border:1px solid #ffe082;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.hot-mentor-card .hot-icon{font-size:2rem;margin-bottom:6px}
+.hot-mentor-card .hot-name{font-size:1.2rem;font-weight:700;color:#e65100}
+.hot-mentor-card .hot-count{font-size:0.85rem;color:#bf360c;margin-top:2px}
+.hot-mentor-card .hot-none{color:#999;font-size:0.9rem}
+.export-row{margin-top:16px;text-align:right}
+
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr}}
+
+.section{background:#fff;border-radius:20px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,0.06)}
+.section-title{font-size:1.15rem;font-weight:700;margin-bottom:18px;color:#3f51b5;display:flex;align-items:center;gap:8px}
+
+/* Mentor card */
+.mentor-card{background:#fafbff;border-radius:14px;padding:20px;margin-bottom:16px;border:1px solid #e8e4f0;transition:box-shadow 0.2s}
+.mentor-card:hover{box-shadow:0 4px 16px rgba(103,58,183,0.08)}
+.mentor-header{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:#fff;flex-shrink:0;background:linear-gradient(135deg,#7c4dff,#536dfe)}
+.mentor-info h3{font-size:1.05rem;font-weight:700;color:#1a1a2e}
+.mentor-info .field{font-size:0.85rem;color:#7c6fa0}
+.mentor-bio{font-size:0.88rem;color:#555;margin-bottom:12px}
+.sub-section{margin-top:10px}
+.sub-section h4{font-size:0.85rem;font-weight:600;color:#5c3d99;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.empty-hint{font-size:0.8rem;color:#bbb;font-style:italic}
+.app-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#fff;border-radius:8px;margin-bottom:6px;border:1px solid #e8e4f0;font-size:0.88rem;gap:8px;flex-wrap:wrap}
+.app-item .team-name{font-weight:600;color:#3f51b5;flex:1}
+.match-item{display:flex;align-items:center;padding:8px 12px;background:#e8f5e9;border-radius:8px;margin-bottom:6px;font-size:0.88rem;gap:6px}
+.match-item .team-name{font-weight:600;color:#2e7d32}
+.match-item i{color:#4caf50}
+
+/* Mentor capacity bar */
+.capacity-bar{height:8px;background:#e8e4f0;border-radius:4px;margin:10px 0;overflow:hidden}
+.capacity-bar .fill{height:100%;border-radius:4px;transition:width 0.3s}
+.capacity-bar .fill.ok{background:linear-gradient(90deg,#66bb6a,#43a047)}
+.capacity-bar .fill.warn{background:linear-gradient(90deg,#ffa726,#ff9800)}
+.capacity-bar .fill.full{background:linear-gradient(90deg,#ef5350,#c62828)}
+.capacity-text{font-size:0.8rem;color:#7c6fa0}
+
+/* Application card (mentor view) */
+.app-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:10px;border:1px solid #e8e4f0;transition:box-shadow 0.15s}
+.app-card:hover{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.app-card .app-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.app-card .app-header h4{font-size:0.95rem;font-weight:700;color:#1a1a2e}
+.app-card .app-captain{font-size:0.8rem;color:#7c6fa0;margin-bottom:4px}
+.app-card .app-members{font-size:0.78rem;color:#999;margin-bottom:4px}
+.app-card .app-bio{font-size:0.83rem;color:#555;margin-bottom:8px}
+.app-card .app-file{font-size:0.8rem;margin-bottom:8px}
+.app-card .app-file a{color:#5c6bc0;text-decoration:none;cursor:pointer}
+.app-card .app-file a:hover{text-decoration:underline}
+.app-card .app-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.app-card .bp-viewed-badge{display:inline-block;font-size:0.73rem;padding:2px 8px;border-radius:10px;background:#e8f5e9;color:#2e7d32}
+.pref-badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:0.73rem;font-weight:600}
+.pref-badge.p1{background:#fff3e0;color:#e65100}
+.pref-badge.p2{background:#e8eaf6;color:#3f51b5}
+.pref-badge.p3{background:#e0f7fa;color:#0097a7}
+
+.contact-row{font-size:0.85rem;color:#7c6fa0;display:flex;align-items:center;gap:4px;margin-top:4px}
+.contact-row i{width:16px;text-align:center}
+
+/* Team card */
+.team-card{background:#fafbff;border-radius:14px;padding:20px;margin-bottom:16px;border:1px solid #e8e4f0;transition:box-shadow 0.2s}
+.team-card:hover{box-shadow:0 4px 16px rgba(103,58,183,0.08)}
+.team-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.team-header h3{font-size:1.05rem;font-weight:700;color:#1a1a2e}
+.team-captain{font-size:0.85rem;color:#7c6fa0;margin-bottom:6px}
+.team-captain i{margin-right:4px}
+.team-bio{font-size:0.88rem;color:#555;margin-bottom:12px}
+.team-status{margin-bottom:12px}
+.team-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.create-form{background:#f5f3ff;border-radius:14px;padding:18px;margin-bottom:18px;border:1px dashed #d1c4e9}
+.create-form h4{font-size:0.9rem;font-weight:600;color:#5c3d99;margin-bottom:10px}
+.form-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.form-row input{flex:1;min-width:120px;padding:9px 12px;border:1px solid #d1c4e9;border-radius:8px;font-size:0.88rem;font-family:inherit;outline:none;transition:border-color 0.2s}
+.form-row input:focus{border-color:#7c4dff;box-shadow:0 0 0 3px rgba(124,77,255,0.1)}
+.form-row select{flex:1;min-width:120px;padding:9px 12px;border:1px solid #d1c4e9;border-radius:8px;font-size:0.88rem;font-family:inherit;outline:none;background:#fff;cursor:pointer}
+.form-row select:focus{border-color:#7c4dff}
+
+.btn{display:inline-flex;align-items:center;gap:4px;padding:7px 14px;border-radius:8px;border:none;font-size:0.83rem;font-weight:500;cursor:pointer;font-family:inherit;transition:all 0.2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-sm{padding:4px 10px;font-size:0.78rem;border-radius:6px}
+.btn-xs{padding:3px 8px;font-size:0.73rem;border-radius:5px}
+.btn-primary{background:#5c6bc0;color:#fff}
+.btn-primary:hover{background:#3f51b5;box-shadow:0 4px 12px rgba(63,81,181,0.3)}
+.btn-success{background:#43a047;color:#fff}
+.btn-success:hover{background:#2e7d32;box-shadow:0 4px 12px rgba(46,125,50,0.3)}
+.btn-success:disabled{background:#a5d6a7;cursor:not-allowed;transform:none;box-shadow:none;color:#e0e0e0}
+.btn-danger{background:#ef5350;color:#fff}
+.btn-danger:hover{background:#c62828;box-shadow:0 4px 12px rgba(198,40,40,0.3)}
+.btn-warning{background:#ff9800;color:#fff}
+.btn-warning:hover{background:#e65100;box-shadow:0 4px 12px rgba(230,81,0,0.3)}
+.btn-outline{background:#fff;color:#ef5350;border:1px solid #ef5350}
+.btn-outline:hover{background:#ffebee}
+.btn-ghost{background:#fff;color:#5c6bc0;border:1px solid #c5cae9}
+.btn-ghost:hover{background:#e8eaf6}
+.btn-export{background:#fff;color:#5c3d99;border:1px solid #d1c4e9;font-weight:600}
+.btn-export:hover{background:#f5f3ff}
+.btn-info{background:#5c6bc0;color:#fff}
+.btn-info:hover{background:#3f51b5;box-shadow:0 4px 12px rgba(63,81,181,0.3)}
+
+select{padding:7px 10px;border:1px solid #d1c4e9;border-radius:8px;font-size:0.85rem;font-family:inherit;outline:none;background:#fff;cursor:pointer;min-width:140px}
+select:focus{border-color:#7c4dff}
+
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:0.78rem;font-weight:500}
+.badge-none{background:#f5f5f5;color:#999}
+.badge-pending{background:#fff3e0;color:#e65100}
+.badge-confirmed{background:#e8f5e9;color:#2e7d32}
+
+/* Staff team detail card */
+.team-detail-card{background:#fafbff;border-radius:14px;padding:18px;margin-bottom:14px;border:1px solid #e8e4f0}
+.team-detail-card .td-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.team-detail-card .td-header h4{font-size:1rem;font-weight:700;color:#1a1a2e}
+.team-detail-card .td-info{font-size:0.85rem;color:#7c6fa0;margin-bottom:4px}
+.team-detail-card .td-prefs{font-size:0.83rem;margin-top:8px;padding:8px 12px;background:#fff;border-radius:8px;border:1px solid #e8e4f0}
+.team-detail-card .td-prefs .pref-line{font-size:0.82rem;margin-bottom:2px}
+.team-detail-card .td-prefs .pref-line .mentor-name{font-weight:600;color:#3f51b5}
+.team-detail-card .td-actions{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:12px 20px;border-radius:10px;color:#fff;font-size:0.88rem;font-weight:500;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,0.15);animation:slideIn 0.3s ease-out,fadeOut 0.3s ease-in 2.7s forwards;max-width:380px;display:flex;align-items:center;gap:8px}
+.toast-success{background:#43a047}
+.toast-error{background:#ef5350}
+.toast-info{background:#5c6bc0}
+.toast-warning{background:#ff9800}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0;transform:translateX(40px)}}
+
+@media(max-width:600px){
+  .container{padding:10px}
+  .header h1{font-size:1.4rem}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-row{flex-direction:column}
+  .hot-mentor-card{flex:0 0 auto}
+  .form-row{flex-direction:column}
+  .form-row input{min-width:auto}
+  .team-actions{flex-direction:column;align-items:stretch}
+  .team-actions select{width:100%}
+  .role-bar{flex-direction:column;align-items:stretch}
+  .role-tabs{justify-content:center}
+  .role-tab{flex:1;text-align:center}
+  .role-indicator{text-align:center;justify-content:center}
+  .role-cards{flex-direction:column}
+  .pref-row{flex-direction:column;align-items:stretch}
+  .app-card .app-actions{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN MODAL ========== -->
+<div class="modal-overlay" id="loginOverlay">
+  <div class="login-modal">
+    <h2><i class="fa-solid fa-robot"></i> 欢迎登录</h2>
+    <p class="subtitle">AI共创营 · 导师学生双选系统</p>
+    <div class="role-cards" id="roleCards">
+      <div class="role-card selected" data-role="staff" onclick="selectLoginRole('staff')"><div class="rc-icon">👔</div><div class="rc-label">工作人员</div><div class="rc-hint">查看全部数据与统计</div></div>
+      <div class="role-card" data-role="mentor" onclick="selectLoginRole('mentor')"><div class="rc-icon">👨‍🏫</div><div class="rc-label">导师</div><div class="rc-hint">管理申请与配对</div></div>
+      <div class="role-card" data-role="student" onclick="selectLoginRole('student')"><div class="rc-icon">👤</div><div class="rc-label">学生</div><div class="rc-hint">选择导师与申请</div></div>
+    </div>
+    <div class="identity-pick hint-hidden" id="identityPick"></div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()"><i class="fa-solid fa-right-to-bracket"></i> 进入系统</button>
+  </div>
+</div>
+
+<!-- ========== TEAM EDIT MODAL ========== -->
+<div class="edit-modal-overlay hidden" id="editModalOverlay">
+  <div class="edit-modal">
+    <h3><i class="fa-solid fa-pen-to-square"></i> 编辑团队信息</h3>
+    <div class="form-group"><label>团队名称 <span style="color:#ef5350;">*</span></label><input type="text" id="editTeamName"></div>
+    <div class="form-group"><label>队长姓名</label><input type="text" id="editTeamCaptain"></div>
+    <div class="form-group"><label>项目简介</label><textarea id="editTeamBio"></textarea></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeEditModal()">取消</button><button class="btn btn-primary" id="saveEditBtn"><i class="fa-solid fa-check"></i> 保存</button></div>
+  </div>
+</div>
+
+<!-- ========== MENTOR EDIT MODAL ========== -->
+<div class="edit-modal-overlay hidden" id="mentorEditModalOverlay">
+  <div class="edit-modal">
+    <h3><i class="fa-solid fa-user-pen"></i> 编辑导师资料</h3>
+    <div class="form-group"><label>姓名 <span style="color:#ef5350;">*</span></label><input type="text" id="editMentorName"></div>
+    <div class="form-group"><label>研究领域</label><input type="text" id="editMentorField"></div>
+    <div class="form-group"><label>个人简介</label><textarea id="editMentorBio"></textarea></div>
+    <div class="form-group"><label>联系方式（邮箱/微信）</label><input type="text" id="editMentorContact" placeholder="例如：zhang@ai.com 或 WeChat: zhangyifei"></div>
+    <div class="form-group"><label>可带团队数量上限（最大3）</label><input type="number" id="editMentorMaxTeams" min="1" max="3" value="3"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeMentorEditModal()">取消</button><button class="btn btn-primary" id="saveMentorEditBtn"><i class="fa-solid fa-check"></i> 保存</button></div>
+  </div>
+</div>
+
+<!-- ========== BP VIEW MODAL (新增：导师查看BP) ========== -->
+<div class="edit-modal-overlay hidden" id="bpViewOverlay">
+  <div class="bp-modal">
+    <h3><i class="fa-solid fa-file-lines"></i> 项目计划书预览</h3>
+    <div id="bpViewContent"></div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeBPView()"><i class="fa-solid fa-check"></i> 已查看，关闭</button></div>
+  </div>
+</div>
+
+<!-- ========== STAFF: VIEW TEAM DETAILS MODAL ========== -->
+<div class="edit-modal-overlay hidden" id="staffTeamDetailOverlay">
+  <div class="edit-modal" style="max-width:600px;">
+    <h3><i class="fa-solid fa-magnifying-glass"></i> 团队详情</h3>
+    <div id="staffTeamDetailContent"></div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="document.getElementById('staffTeamDetailOverlay').classList.add('hidden')"><i class="fa-solid fa-xmark"></i> 关闭</button></div>
+  </div>
+</div>
+
+<input type="file" id="hiddenFileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt" style="display:none" onchange="handleFileUpload(event)">
+
+<div class="container">
+  <div class="header"><h1><i class="fa-solid fa-robot"></i> AI共创营 · 导师学生双选系统</h1><p>双向选择 · 智能匹配 · 共创未来</p></div>
+
+  <div class="role-bar" id="roleBar">
+    <div class="role-tabs">
+      <button class="role-tab active" data-role="staff" onclick="switchRole('staff')"><i class="fa-solid fa-user-tie"></i> 工作人员</button>
+      <button class="role-tab" data-role="mentor" onclick="switchRole('mentor')"><i class="fa-solid fa-user-graduate"></i> 导师</button>
+      <button class="role-tab" data-role="student" onclick="switchRole('student')"><i class="fa-solid fa-user"></i> 学生</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div class="role-indicator" id="roleIndicator"><i class="fa-solid fa-user-tie"></i> 当前身份：<strong>工作人员</strong></div>
+      <button class="btn-logout" onclick="showLoginModal()" title="切换账号"><i class="fa-solid fa-arrow-right-from-bracket"></i> 切换</button>
+    </div>
+  </div>
+
+  <div class="dashboard" id="dashboard">
+    <h2><i class="fa-solid fa-chart-line"></i> 后台数据总览</h2>
+    <div class="stat-grid" id="statGrid"></div>
+    <div class="chart-row">
+      <div class="chart-container"><h3><i class="fa-solid fa-chart-bar"></i> 导师配对数量分布</h3><canvas id="pairChart"></canvas></div>
+      <div class="hot-mentor-card" id="hotMentorCard"></div>
+    </div>
+    <div class="export-row"><button class="btn btn-export" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> 导出配对明细 CSV</button></div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Mentors / Mentor Self-Profile -->
+    <div class="section" id="mentorSection">
+      <div class="section-title" id="mentorSectionTitle"><i class="fa-solid fa-user-graduate"></i> 导师列表</div>
+      <div class="create-form" id="mentorCreateForm">
+        <h4><i class="fa-solid fa-plus-circle"></i> 添加新导师</h4>
+        <div class="form-row">
+          <input type="text" id="newMentorName" placeholder="导师姓名 *" required>
+          <input type="text" id="newMentorField" placeholder="研究领域">
+          <input type="text" id="newMentorBio" placeholder="简介">
+          <button class="btn btn-primary" onclick="createMentor()"><i class="fa-solid fa-plus"></i> 添加</button>
+        </div>
+      </div>
+      <div id="mentorList"></div>
+    </div>
+
+    <!-- Teams / Mentor Applications -->
+    <div class="section" id="teamSection">
+      <div class="section-title" id="teamSectionTitle"><i class="fa-solid fa-people-group"></i> 学生团队列表</div>
+      <div class="create-form" id="teamCreateForm">
+        <h4><i class="fa-solid fa-plus-circle"></i> 创建新团队</h4>
+        <div class="form-row">
+          <input type="text" id="newTeamName" placeholder="团队名称 *" required>
+          <input type="text" id="newTeamCaptain" placeholder="队长姓名">
+          <input type="text" id="newTeamBio" placeholder="项目简介">
+          <button class="btn btn-primary" onclick="createTeam()"><i class="fa-solid fa-plus"></i> 创建</button>
+        </div>
+      </div>
+      <div id="teamList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ==================== DATA ====================
+// 导师数据（11位真实活动导师，每位可带团队上限 maxTeams=3）
+let mentors = [
+  { id:1, name:'刘震', title:'北京中关村学院 AI 商学院院长、清华大学教授', field:'产业创新、科技服务', bio:'北京中关村学院 AI 商学院院长、清华大学教授', pendingApplications:[], confirmedMatches:[], avatarColor:'#7c4dff', maxTeams:3, contact:'暂无' },
+  { id:2, name:'刘建国', title:'产业发展中心首席创业导师、百度创始 CTO（001 号员工）', field:'技术架构、研发管理', bio:'产业发展中心首席创业导师、百度创始 CTO（001 号员工）', pendingApplications:[], confirmedMatches:[], avatarColor:'#e91e90', maxTeams:3, contact:'暂无' },
+  { id:3, name:'张锦懋', title:'AI 商学院副院长、原美团首席科学家、技术委员会主席', field:'前沿技术战略、研发体系', bio:'AI 商学院副院长、原美团首席科学家、技术委员会主席', pendingApplications:[], confirmedMatches:[], avatarColor:'#0097a7', maxTeams:3, contact:'暂无' },
+  { id:4, name:'洪涛', title:'AI 商学院副院长、原搜狗 CMO、原百川智能联席总裁', field:'AI 产品运营、商业化落地', bio:'AI 商学院副院长、原搜狗 CMO、原百川智能联席总裁', pendingApplications:[], confirmedMatches:[], avatarColor:'#ff6f00', maxTeams:3, contact:'暂无' },
+  { id:5, name:'梁立赫', title:'中关村人工智能研究院副院长、全国高校人工智能大数据特色转化中心（北京）执行主任', field:'AI 技术转化、产学研合作', bio:'中关村人工智能研究院副院长、全国高校人工智能大数据特色转化中心（北京）执行主任', pendingApplications:[], confirmedMatches:[], avatarColor:'#4caf50', maxTeams:3, contact:'暂无' },
+  { id:6, name:'徐薛胤', title:'中关村人工智能研究院副院长、美奥联合创始人', field:'AI + 产业、创业孵化', bio:'中关村人工智能研究院副院长、美奥联合创始人', pendingApplications:[], confirmedMatches:[], avatarColor:'#ff9800', maxTeams:3, contact:'暂无' },
+  { id:7, name:'胡湘', title:'两院基金业务负责人、上海大钧资产管理中心（有限合伙）董事/创始合伙人、中国光大银行独立非执行董事', field:'风险投资、AI 赛道', bio:'两院基金业务负责人、上海大钧资产管理中心（有限合伙）董事/创始合伙人、中国光大银行独立非执行董事', pendingApplications:[], confirmedMatches:[], avatarColor:'#2196f3', maxTeams:3, contact:'暂无' },
+  { id:8, name:'羊东', title:'软银赛富基金投资合伙人、亚杰商会副主席', field:'投资、创业辅导', bio:'软银赛富基金投资合伙人、亚杰商会副主席', pendingApplications:[], confirmedMatches:[], avatarColor:'#9c27b0', maxTeams:3, contact:'暂无' },
+  { id:9, name:'高超', title:'云岫资本创始合伙人', field:'硬科技投资、企业战略', bio:'云岫资本创始合伙人', pendingApplications:[], confirmedMatches:[], avatarColor:'#00bcd4', maxTeams:3, contact:'暂无' },
+  { id:10, name:'姬十三', title:'果壳 CEO、未来光锥前沿科技基金管理合伙人', field:'科学传播、AI + 科普', bio:'果壳 CEO、未来光锥前沿科技基金管理合伙人', pendingApplications:[], confirmedMatches:[], avatarColor:'#795548', maxTeams:3, contact:'暂无' },
+  { id:11, name:'赵晨', title:'深跃中国管理合伙人', field:'前沿科技投资、基金运营', bio:'深跃中国管理合伙人', pendingApplications:[], confirmedMatches:[], avatarColor:'#607d8b', maxTeams:3, contact:'暂无' },
+];
+
+// 学生团队数据（20个，基于用户提供的Excel内容硬编码）
+let teams = [
+  { id:1, name:'团队1-胡政', captain:'胡政', members:['胡政','王泽煜','宋尚文','肖欣雨','郭阳溢'], school:'北京中关村学院&上海交大等', major:'人工智能', bpFileName:'小绘书-商业计划书(3)(2).pptx', bpFileBase64:null, bio:'基于AI技术打造新一代智能绘本创作与阅读平台，实现多模态内容生成。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:2, name:'团队2-周源浩', captain:'周源浩', members:['周源浩','杨一赫','费俊杰'], school:'北京中关村学院等', major:'人工智能', bpFileName:'杨一赫组-商业计划书.pdf', bpFileBase64:null, bio:'利用AI技术实现智能内容推荐与个性化学习路径规划。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:3, name:'团队3-王焱熹', captain:'王焱熹', members:['王焱熹','陈克凡'], school:'北京中关村学院等', major:'人工智能', bpFileName:'暂无', bpFileBase64:null, bio:'AI驱动的智能办公助手，提升工作效率与协作体验。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:4, name:'团队4-董弘禹', captain:'董弘禹', members:['董弘禹','汪彩云','尤阳','顾晨宇','甄园宜'], school:'北京中关村学院等', major:'人工智能', bpFileName:'董弘禹-TutorClaw项目介绍BP.pdf', bpFileBase64:null, bio:'TutorClaw - AI智能家教平台，提供个性化辅导与自适应学习方案。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:5, name:'团队5-高京', captain:'高京', members:['高京','李明伟','王建权','吕丁阳'], school:'北京中关村学院等', major:'人工智能', bpFileName:'高京-Whalent_Memory_商业计划书.pdf', bpFileBase64:null, bio:'Whalent Memory - 基于AI的智能记忆与知识管理系统，助力高效学习。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:6, name:'团队6-申鹏', captain:'申鹏', members:['申鹏','周旭东','高付鹏','石梓淇'], school:'北京中关村学院等', major:'人工智能', bpFileName:'商业计划书_v1.pdf', bpFileBase64:null, bio:'AI商业智能分析平台，提供数据驱动的决策支持与洞察。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:7, name:'团队7-张明健', captain:'张明健', members:['张明健','周鹤鸣','马明娇','刘佳宁'], school:'北京中关村学院等', major:'人工智能', bpFileName:'晚上产出一个', bpFileBase64:null, bio:'AI创意工具平台，赋能内容创作者高效产出优质作品。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:8, name:'团队8-贾天翯', captain:'贾天翯', members:['贾天翯','张益宁','王佳琪'], school:'北京中关村学院等', major:'人工智能', bpFileName:'暂无', bpFileBase64:null, bio:'AI智能健康管理助手，提供个性化健康监测与建议。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:9, name:'团队9-续航', captain:'续航', members:['续航','姜力炜','刘怡辰','孙佳源'], school:'北京中关村学院等', major:'人工智能', bpFileName:'2026年北京中关村学院学生自主立项申报书(1).docx', bpFileBase64:null, bio:'AI创新项目，打造智能生活解决方案与服务平台。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:10, name:'团队10-孟子翔', captain:'孟子翔', members:['孟子翔','魏楚扬','王永伟'], school:'北京中关村学院等', major:'人工智能', bpFileName:'Melog_商业计划书.pdf', bpFileBase64:null, bio:'Melog - AI智能日志分析与运维平台，提升系统可靠性。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:11, name:'团队11-石旺博', captain:'石旺博', members:['石旺博','张楷隋','王赫','邢宇'], school:'北京中关村学院等', major:'人工智能', bpFileName:'商业计划书.pdf', bpFileBase64:null, bio:'AI商业智能解决方案，助力企业数字化转型与决策优化。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:12, name:'团队12-郭医铭', captain:'郭医铭', members:['郭医铭','刘思劲','王猛','王子昂'], school:'北京中关村学院等', major:'人工智能', bpFileName:'乾鹄安全智能体商业计划书 V1.5.0(1).pdf', bpFileBase64:null, bio:'乾鹄安全智能体 - AI驱动的网络安全防护系统，智能检测与响应。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:13, name:'团队13-刘丹旭', captain:'刘丹旭', members:['刘丹旭','温尧智','刘书宁','甘楷','吴倩云'], school:'北京中关村学院等', major:'人工智能', bpFileName:'AI家政服务商业计划书.docx', bpFileBase64:null, bio:'AI家政服务智能调度与管理平台，优化家庭服务资源配置。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:14, name:'团队14-杨一凡', captain:'杨一凡', members:['杨一凡','方博文','赵建淳'], school:'北京中关村学院等', major:'人工智能', bpFileName:'ReLink-商业计划书.docx', bpFileBase64:null, bio:'ReLink - AI驱动的人脉关系管理与智能推荐系统。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:15, name:'团队15-荚左龙', captain:'荚左龙', members:['荚左龙','钟千有'], school:'北京中关村学院等', major:'人工智能', bpFileName:'暂无', bpFileBase64:null, bio:'AI智能数据分析与可视化平台，让数据洞察更简单。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:16, name:'团队16-乔博轩', captain:'乔博轩', members:['乔博轩','刘鹏飞'], school:'北京中关村学院等', major:'人工智能', bpFileName:'暂无', bpFileBase64:null, bio:'AI创新应用，智能生活助手，让科技服务日常生活。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:17, name:'团队17-邢庆君', captain:'邢庆君', members:['邢庆君','路畅达','吴益巍','王惠栋','陈建豪'], school:'北京中关村学院等', major:'人工智能', bpFileName:'XSwim_商业计划书_报名版.pdf', bpFileBase64:null, bio:'XSwim - AI智能游泳训练与姿态分析系统，提升运动表现。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:18, name:'团队18-杨悦', captain:'杨悦', members:['杨悦','万言','林鋆磊','高李衍琛','李涵坤'], school:'北京中关村学院等', major:'人工智能', bpFileName:'《舞境》创业计划书.pdf', bpFileBase64:null, bio:'舞境 - AI驱动的舞蹈教学与动作捕捉平台，让舞蹈学习更智能。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:19, name:'团队19-耿双越', captain:'耿双越', members:['耿双越','柴颖','萧天澍'], school:'北京中关村学院等', major:'人工智能', bpFileName:'SmarTAI_项目商业计划书.pdf', bpFileBase64:null, bio:'SmarTAI - AI智能项目管理与团队协作平台。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+  { id:20, name:'团队20-王泽铭', captain:'王泽铭', members:['王泽铭','谢沐羲','王子洋','任鹏锦'], school:'北京中关村学院等', major:'人工智能', bpFileName:'灵动书童-AI个性化学习引擎（项目介绍）(1).pdf', bpFileBase64:null, bio:'灵动书童 - AI个性化学习引擎，自适应学习路径推荐系统。', status:'none', appliedMentor:null, confirmedMentor:null, preferences:[], projectFile:null },
+];
+
+let nextTeamId = 21;
+let nextMentorId = 12;
+let currentRole = 'staff';
+let currentMentorId = 1;
+let currentStudentTeamId = 1;
+let loggedIn = false;
+
+// 导师查看BP状态记录（key: "mentorId_teamId" → true/false）
+// 导师必须先查看BP，确认按钮才能变为可用
+let bpViewedMap = {};
+
+// ==================== CHART ====================
+let pairChart = null;
+function updateChart() {
+  const labels = mentors.map(m => m.name);
+  const data = mentors.map(m => m.confirmedMatches.length);
+  const colors = ['#7c4dff','#e91e90','#0097a7','#ff6f00','#43a047','#5c6bc0'];
+  if(pairChart){pairChart.data.labels=labels;pairChart.data.datasets[0].data=data;pairChart.data.datasets[0].backgroundColor=labels.map((_,i)=>colors[i%colors.length]);pairChart.update()}
+  else{
+    const ctx=document.getElementById('pairChart').getContext('2d');
+    pairChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'已配对团队数',data,backgroundColor:labels.map((_,i)=>colors[i%colors.length]),borderRadius:8,borderSkipped:!1}]},options:{responsive:!0,maintainAspectRatio:!0,plugins:{legend:{display:!1}},scales:{y:{beginAtZero:!0,ticks:{stepSize:1,font:{size:12}},grid:{color:'#f0edf5'}},x:{ticks:{font:{size:12}},grid:{display:!1}}}}});
+  }
+}
+
+// ==================== HELPERS ====================
+function getMentor(id){return mentors.find(m=>m.id===id)}
+function getTeam(id){return teams.find(t=>t.id===id)}
+function showToast(message,type='info'){
+  const c=document.getElementById('toastContainer');
+  const icons={success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info',warning:'fa-triangle-exclamation'};
+  const t=document.createElement('div');t.className=`toast toast-${type}`;
+  t.innerHTML=`<i class="fa-solid ${icons[type]||icons.info}"></i> ${message}`;
+  c.appendChild(t);setTimeout(()=>{if(t.parentNode)t.remove()},3000);
+}
+
+// 获取导师的待处理申请，按志愿优先级排序
+function getMentorPendingApps(mentorId) {
+  const result = [];
+  teams.forEach(t => {
+    if(!t.preferences) return;
+    t.preferences.forEach(p => {
+      if(p.mentorId === mentorId && p.status === 'pending') {
+        result.push({team:t, priority:p.priority, reason:p.reason||''});
+      }
+    });
+  });
+  result.sort((a,b) => a.priority - b.priority);
+  return result;
+}
+
+// 获取导师收到的总申请数（所有志愿，含已确认和已拒绝）
+function getMentorTotalApps(mentorId) {
+  let count = 0;
+  teams.forEach(t => {
+    if(!t.preferences) return;
+    t.preferences.forEach(p => {
+      if(p.mentorId === mentorId) count++;
+    });
+  });
+  return count;
+}
+
+// ==================== LOGIN ====================
+// 后续可改为密码登录：在此处接入后端认证API，校验用户名密码后返回角色与身份ID
+function selectLoginRole(role){
+  document.querySelectorAll('#roleCards .role-card').forEach(c=>c.classList.remove('selected'));
+  const card=document.querySelector(`#roleCards .role-card[data-role="${role}"]`);if(card)card.classList.add('selected');
+  const pickDiv=document.getElementById('identityPick');
+  if(role==='staff'){pickDiv.classList.add('hint-hidden')}
+  else if(role==='mentor'){pickDiv.classList.remove('hint-hidden');pickDiv.innerHTML=`<label><i class="fa-solid fa-user-graduate"></i> 选择登录导师</label><select id="loginMentorSelect">${mentors.map(m=>`<option value="${m.id}" ${m.id===currentMentorId?'selected':''}>${m.name} — ${m.field}</option>`).join('')}</select>`}
+  else if(role==='student'){pickDiv.classList.remove('hint-hidden');pickDiv.innerHTML=`<label><i class="fa-solid fa-users"></i> 选择登录团队</label><select id="loginTeamSelect">${teams.map(t=>`<option value="${t.id}" ${t.id===currentStudentTeamId?'selected':''}>${t.name}（队长：${t.captain||'未填写'}）</option>`).join('')}${teams.length===0?'<option disabled>暂无团队，请先以工作人员身份创建</option>':''}</select>`}
+}
+function doLogin(){
+  const role=document.querySelector('#roleCards .role-card.selected')?.dataset?.role||'staff';
+  if(role==='mentor'){const sel=document.getElementById('loginMentorSelect');currentMentorId=sel?parseInt(sel.value):1}
+  else if(role==='student'){const sel=document.getElementById('loginTeamSelect');if(!sel||sel.options.length===0||sel.disabled){showToast('暂无可用团队，请先以工作人员身份创建团队','warning');return}currentStudentTeamId=parseInt(sel.value)}
+  loggedIn=true;document.getElementById('loginOverlay').classList.add('hidden');
+  const roleNames={staff:'工作人员',mentor:'导师',student:'学生'};let extra='';
+  if(role==='mentor'){const m=getMentor(currentMentorId);extra=m?`（${m.name}）`:''}
+  else if(role==='student'){const t=getTeam(currentStudentTeamId);extra=t?`（${t.name}）`:''}
+  showToast(`登录成功！身份：${roleNames[role]}${extra}`,'success');switchRole(role);
+}
+function showLoginModal(){document.getElementById('loginOverlay').classList.remove('hidden');selectLoginRole(document.querySelector('#roleCards .role-card.selected')?.dataset?.role||'staff')}
+
+// ==================== AUTO-SHIFT (志愿顺延) ====================
+function autoShiftApplication(teamId, rejectedPriority) {
+  const team = getTeam(teamId);
+  if(!team||!team.preferences) return;
+
+  const remaining = team.preferences
+    .filter(p => p.priority > rejectedPriority && p.status !== 'accepted')
+    .sort((a,b) => a.priority - b.priority);
+
+  for(const pref of remaining) {
+    const nextMentor = getMentor(pref.mentorId);
+    if(!nextMentor) { pref.status='rejected'; pref.reason='mentor_gone'; continue; }
+
+    // 检查下一志愿导师容量
+    if(nextMentor.confirmedMatches.length >= (nextMentor.maxTeams||3)) {
+      pref.status = 'rejected';
+      pref.reason = 'mentor_full';
+      continue;
+    }
+
+    // 提升该志愿为待处理
+    pref.status = 'pending';
+    pref.reason = '';
+    if(!nextMentor.pendingApplications.includes(teamId)) {
+      nextMentor.pendingApplications.push(teamId);
+    }
+    showToast(`${team.name} 的申请已自动顺延至 ${nextMentor.name}（第${pref.priority}志愿）`, 'info');
+    return;
+  }
+
+  showToast(`${team.name} 的所有志愿均已处理完毕`, 'info');
+}
+
+// ==================== BP VIEW (导师查看BP) ====================
+let bpViewMentorId = null;
+let bpViewTeamId = null;
+
+function viewBP(mentorId, teamId) {
+  const team = getTeam(teamId);
+  if(!team) return;
+  bpViewMentorId = mentorId;
+  bpViewTeamId = teamId;
+
+  // 标记BP已被该导师查看
+  const key = `${mentorId}_${teamId}`;
+  bpViewedMap[key] = true;
+
+  const pf = team.projectFile;
+  const displayName = (pf && pf.name) ? pf.name : (team.bpFileName || '暂无');
+  const hasFile = displayName !== '暂无' && displayName !== '晚上产出一个';
+
+  const content = document.getElementById('bpViewContent');
+  content.innerHTML = `
+    <div class="bp-team-name"><i class="fa-solid fa-users"></i> ${team.name}</div>
+    <div class="bp-info-row"><i class="fa-solid fa-user"></i> 队长：${team.captain||'未填写'}</div>
+    <div class="bp-info-row"><i class="fa-solid fa-people-group"></i> 成员：${(team.members||[]).join('、')}</div>
+    <div class="bp-info-row"><i class="fa-solid fa-building-columns"></i> 院校：${team.school||'未填写'}</div>
+    <div class="bp-file-box">
+      <i class="fa-solid ${hasFile?'fa-file-pdf':'fa-file-circle-question'}"></i>
+      <div class="bp-filename">📄 ${displayName}</div>
+      ${pf&&pf.base64?`<div style="margin-top:8px;font-size:0.85rem;color:#7c6fa0;">（已上传Base64文件，大小约 ${(pf.base64.length/1024).toFixed(1)} KB）</div>`:''}
+    </div>
+    <div class="bp-demo-notice">
+      <i class="fa-solid fa-circle-info"></i> <strong>【演示模式】</strong>BP预览待集成真实文件。实际部署后将在此处渲染PDF/PPT/Word文档预览。
+    </div>
+  `;
+
+  document.getElementById('bpViewOverlay').classList.remove('hidden');
+
+  // 刷新UI使确认按钮变为可用
+  refreshAll();
+}
+
+function closeBPView() {
+  document.getElementById('bpViewOverlay').classList.add('hidden');
+  bpViewMentorId = null;
+  bpViewTeamId = null;
+}
+
+// ==================== RENDER ====================
+function renderStats(){
+  const totalMentors=mentors.length,totalTeams=teams.length;
+  const pairedCount=teams.filter(t=>t.status==='confirmed').length;
+  const pendingCount=mentors.reduce((s,m)=>s+m.pendingApplications.length,0);
+  const rate=totalTeams>0?((pairedCount/totalTeams)*100).toFixed(1):'0.0';
+  document.getElementById('statGrid').innerHTML=`
+    <div class="stat-card"><div class="stat-value">${totalMentors}</div><div class="stat-label"><i class="fa-solid fa-user-graduate"></i> 导师总数</div></div>
+    <div class="stat-card info"><div class="stat-value">${totalTeams}</div><div class="stat-label"><i class="fa-solid fa-people-group"></i> 学生团队总数</div></div>
+    <div class="stat-card highlight"><div class="stat-value">${pairedCount}</div><div class="stat-label"><i class="fa-solid fa-handshake"></i> 已成功配对</div></div>
+    <div class="stat-card warning"><div class="stat-value">${pendingCount}</div><div class="stat-label"><i class="fa-solid fa-clock"></i> 待导师确认</div></div>
+    <div class="stat-card ${parseFloat(rate)>=50?'highlight':'info'}"><div class="stat-value">${rate}%</div><div class="stat-label"><i class="fa-solid fa-percent"></i> 整体配对率</div></div>`;
+  let hotMentor=null,hotCount=0;
+  mentors.forEach(m=>{const t=getMentorTotalApps(m.id);if(t>hotCount){hotCount=t;hotMentor=m}});
+  const hotCard=document.getElementById('hotMentorCard');
+  if(hotMentor&&hotCount>0){hotCard.innerHTML=`<div class="hot-icon">🔥</div><div style="font-size:0.85rem;color:#bf360c;">最热门导师</div><div class="hot-name">${hotMentor.name}</div><div class="hot-count">共收到 <strong>${hotCount}</strong> 份申请</div>`}
+  else{hotCard.innerHTML=`<div class="hot-none"><i class="fa-solid fa-inbox"></i><br>暂无申请数据</div>`}
+}
+
+function renderMentors(){
+  const container = document.getElementById('mentorList');
+  const sectionTitle = document.getElementById('mentorSectionTitle');
+
+  // ---- Mentor view: show own profile card with edit ----
+  if(currentRole === 'mentor') {
+    if(sectionTitle) sectionTitle.innerHTML = '<i class="fa-solid fa-id-card"></i> 我的资料';
+    const m = getMentor(currentMentorId);
+    if(!m){container.innerHTML='<div class="empty-hint" style="padding:20px;text-align:center;">未找到导师信息</div>';return}
+    const initial=m.name.charAt(0);
+    const used=m.confirmedMatches.length;
+    const max=m.maxTeams||3;
+    const capPct=Math.min((used/max)*100,100);
+    let capClass='ok'; if(capPct>=100)capClass='full'; else if(capPct>=66)capClass='warn';
+
+    const pendingApps = getMentorPendingApps(m.id);
+    const confirmedTeams = m.confirmedMatches.map(tid=>getTeam(tid)).filter(Boolean);
+
+    container.innerHTML = `
+    <div class="mentor-card" style="border:2px solid #c5cae9;">
+      <div class="mentor-header">
+        <div class="avatar" style="background:${m.avatarColor};">${initial}</div>
+        <div class="mentor-info" style="flex:1;">
+          <h3>${m.name}</h3>
+          <div class="field"><i class="fa-solid fa-flask"></i> ${m.field}</div>
+          ${m.contact?`<div class="contact-row"><i class="fa-solid fa-envelope"></i> ${m.contact}</div>`:''}
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="openMentorEditModal(${m.id})"><i class="fa-solid fa-pen-to-square"></i> 编辑资料</button>
+      </div>
+      <div class="mentor-bio">${m.bio}</div>
+      <div class="capacity-text"><i class="fa-solid fa-users"></i> 已配对：<strong>${used}</strong> / ${max} 个团队</div>
+      <div class="capacity-bar"><div class="fill ${capClass}" style="width:${capPct}%;"></div></div>
+      ${used>=max?`<div style="font-size:0.8rem;color:#c62828;margin-top:4px;"><i class="fa-solid fa-triangle-exclamation"></i> 您已达到可带团队上限，无法继续确认新申请</div>`:''}
+
+      <div class="sub-section">
+        <h4><i class="fa-solid fa-clock" style="color:#e65100;"></i> 待确认申请 (${pendingApps.length})${pendingApps.length>0?'<span style="font-size:0.75rem;color:#999;font-weight:400;"> — 请先查看BP再确认</span>':''}</h4>
+        ${pendingApps.length===0?'<div class="empty-hint">暂无待确认申请</div>':pendingApps.map(app=>{
+          const t=app.team;
+          const prefLabels=['','第一志愿','第二志愿','第三志愿'];
+          const prefClasses=['','p1','p2','p3'];
+          const medals=['','🥇','🥈','🥉'];
+          const atCapacity = used >= max;
+          const bpKey = `${m.id}_${t.id}`;
+          const bpViewed = bpViewedMap[bpKey] || false;
+          const pf = t.projectFile;
+          const displayFile = (pf&&pf.name) ? pf.name : (t.bpFileName||'暂无');
+          return `<div class="app-card">
+            <div class="app-header">
+              <h4><i class="fa-solid fa-user-group fa-sm"></i> ${t.name}</h4>
+              <span class="pref-badge ${prefClasses[app.priority]||''}">${medals[app.priority]||''} ${prefLabels[app.priority]||''}</span>
+            </div>
+            <div class="app-captain"><i class="fa-solid fa-user"></i> 队长：${t.captain||'未填写'}</div>
+            <div class="app-members"><i class="fa-solid fa-people-group"></i> 成员(${(t.members||[]).length}人)：${(t.members||[]).join('、')}</div>
+            <div class="app-bio">${t.bio||'暂无简介'}</div>
+            <div class="app-file"><i class="fa-solid fa-file-lines"></i> BP文件：<strong>${displayFile}</strong></div>
+            <div class="app-actions">
+              ${bpViewed?`<span class="bp-viewed-badge"><i class="fa-solid fa-eye"></i> BP已查看</span>`:''}
+              <button class="btn btn-info btn-xs" onclick="viewBP(${m.id},${t.id})"><i class="fa-solid fa-file-lines"></i> 查看BP</button>
+              <button class="btn btn-success btn-xs" onclick="confirmMatch(${m.id},${t.id})" ${(!bpViewed||atCapacity)?'disabled':''} title="${!bpViewed?'请先查看BP后再确认配对':(atCapacity?'已达到可带团队上限':'')}"><i class="fa-solid fa-check"></i> 确认配对</button>
+              <button class="btn btn-danger btn-xs" onclick="rejectApplication(${m.id},${t.id})"><i class="fa-solid fa-xmark"></i> 拒绝</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="sub-section">
+        <h4><i class="fa-solid fa-handshake" style="color:#2e7d32;"></i> 已配对团队 (${confirmedTeams.length})</h4>
+        ${confirmedTeams.length===0?'<div class="empty-hint">暂无已配对团队</div>':confirmedTeams.map(t=>{
+          const pf=t.projectFile;
+          const displayFile=(pf&&pf.name)?pf.name:(t.bpFileName||'暂无');
+          return `<div class="match-item" style="justify-content:space-between;flex-wrap:wrap;"><div><i class="fa-solid fa-circle-check"></i> <span class="team-name">${t.name}</span>（队长：${t.captain||'未填写'}）</div><button class="btn btn-ghost btn-xs" onclick="viewBP(${m.id},${t.id})"><i class="fa-solid fa-file-lines"></i> 查看BP: ${displayFile}</button></div>`;
+        }).join('')}
+      </div>
+    </div>`;
+    return;
+  }
+
+  // ---- Staff / Student: show all mentor cards ----
+  if(sectionTitle) sectionTitle.innerHTML = '<i class="fa-solid fa-user-graduate"></i> 导师列表';
+  let visibleMentors = mentors;
+  if(currentRole === 'mentor') visibleMentors = mentors.filter(m=>m.id===currentMentorId);
+  if(visibleMentors.length===0){container.innerHTML='<div class="empty-hint" style="padding:20px;text-align:center;">暂无导师信息</div>';return}
+
+  container.innerHTML = visibleMentors.map(m=>{
+    const initial=m.name.charAt(0);
+    const used=m.confirmedMatches.length;
+    const max=m.maxTeams||3;
+    const capPct=Math.min((used/max)*100,100);
+    let capClass='ok'; if(capPct>=100)capClass='full'; else if(capPct>=66)capClass='warn';
+    const pendingApps = getMentorPendingApps(m.id);
+
+    const pendingHtml=pendingApps.length===0
+      ?'<div class="empty-hint">暂无待确认申请</div>'
+      :pendingApps.map(app=>{
+        const t=app.team;
+        const prefLabels=['','第一志愿','第二志愿','第三志愿'];
+        const prefClasses=['','p1','p2','p3'];
+        const medals=['','🥇','🥈','🥉'];
+        if(currentRole==='staff'){
+          return`<div class="app-item"><span class="team-name"><i class="fa-solid fa-user-group fa-sm"></i> ${t.name}</span><span class="pref-badge ${prefClasses[app.priority]||''}">${medals[app.priority]||''} ${prefLabels[app.priority]||''}</span><div><button class="btn btn-success btn-xs" onclick="confirmMatch(${m.id},${t.id})"><i class="fa-solid fa-check"></i> 确认</button><button class="btn btn-danger btn-xs" onclick="rejectApplication(${m.id},${t.id})"><i class="fa-solid fa-xmark"></i> 拒绝</button></div></div>`;
+        }else{
+          return`<div class="app-item"><span class="team-name"><i class="fa-solid fa-user-group fa-sm"></i> ${t.name}</span><span class="pref-badge ${prefClasses[app.priority]||''}">${medals[app.priority]||''} ${prefLabels[app.priority]||''}</span><span class="badge badge-pending">等待确认</span></div>`;
+        }
+      }).join('');
+
+    const matchedHtml=m.confirmedMatches.length===0
+      ?'<div class="empty-hint">暂无已配对团队</div>'
+      :m.confirmedMatches.map(tid=>{const t=getTeam(tid);if(!t)return'';return`<div class="match-item"><i class="fa-solid fa-circle-check"></i> <span class="team-name">${t.name}</span>（队长：${t.captain||'未填写'}）</div>`}).join('');
+
+    return`<div class="mentor-card">
+      <div class="mentor-header">
+        <div class="avatar" style="background:${m.avatarColor};">${initial}</div>
+        <div class="mentor-info">
+          <h3>${m.name}</h3>
+          <div class="field"><i class="fa-solid fa-flask"></i> ${m.field}</div>
+          ${m.contact?`<div class="contact-row"><i class="fa-solid fa-envelope"></i> ${m.contact}</div>`:''}
+        </div>
+      </div>
+      <div class="mentor-bio">${m.bio}</div>
+      <div class="capacity-text"><i class="fa-solid fa-users"></i> 已配对：<strong>${used}</strong> / ${max} 个团队</div>
+      <div class="capacity-bar"><div class="fill ${capClass}" style="width:${capPct}%;"></div></div>
+      <div class="sub-section"><h4><i class="fa-solid fa-clock" style="color:#e65100;"></i> 待确认申请 (${m.pendingApplications.length})</h4>${pendingHtml}</div>
+      <div class="sub-section"><h4><i class="fa-solid fa-handshake" style="color:#2e7d32;"></i> 已配对团队 (${m.confirmedMatches.length})</h4>${matchedHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderTeams(){
+  const container = document.getElementById('teamList');
+  const sectionTitle = document.getElementById('teamSectionTitle');
+
+  // ---- Mentor view: applications panel ----
+  if(currentRole === 'mentor') {
+    if(sectionTitle) sectionTitle.innerHTML = '<i class="fa-solid fa-clipboard-list"></i> 我的申请管理';
+    const m = getMentor(currentMentorId);
+    if(!m){container.innerHTML='<div class="empty-hint" style="padding:20px;text-align:center;">未找到导师信息</div>';return}
+
+    const pendingApps = getMentorPendingApps(m.id);
+    const used = m.confirmedMatches.length;
+    const max = m.maxTeams||3;
+    const confirmedTeams = m.confirmedMatches.map(tid=>getTeam(tid)).filter(Boolean);
+
+    container.innerHTML = `
+      <div class="sub-section" style="margin-bottom:16px;">
+        <h4 style="font-size:1rem;"><i class="fa-solid fa-clock" style="color:#e65100;"></i> 待确认申请（${pendingApps.length}）<span style="font-size:0.78rem;color:#999;font-weight:400;"> — 按志愿优先级排序，请先查看BP</span></h4>
+        ${pendingApps.length===0?'<div class="empty-hint" style="padding:12px;">暂无待确认申请</div>':pendingApps.map(app=>{
+          const t=app.team;
+          const prefLabels=['','第一志愿','第二志愿','第三志愿'];
+          const prefClasses=['','p1','p2','p3'];
+          const medals=['','🥇','🥈','🥉'];
+          const atCapacity = used >= max;
+          const bpKey = `${m.id}_${t.id}`;
+          const bpViewed = bpViewedMap[bpKey] || false;
+          const pf = t.projectFile;
+          const displayFile = (pf&&pf.name) ? pf.name : (t.bpFileName||'暂无');
+          return `<div class="app-card">
+            <div class="app-header">
+              <h4><i class="fa-solid fa-user-group fa-sm"></i> ${t.name}</h4>
+              <span class="pref-badge ${prefClasses[app.priority]||''}">${medals[app.priority]||''} ${prefLabels[app.priority]||''}</span>
+            </div>
+            <div class="app-captain"><i class="fa-solid fa-user"></i> 队长：${t.captain||'未填写'}</div>
+            <div class="app-members"><i class="fa-solid fa-people-group"></i> 成员(${(t.members||[]).length}人)：${(t.members||[]).join('、')}</div>
+            <div class="app-bio">${t.bio||'暂无简介'}</div>
+            <div class="app-file"><i class="fa-solid fa-file-lines"></i> BP文件：<strong>${displayFile}</strong></div>
+            <div class="app-actions">
+              ${bpViewed?`<span class="bp-viewed-badge"><i class="fa-solid fa-eye"></i> BP已查看</span>`:''}
+              <button class="btn btn-info btn-xs" onclick="viewBP(${m.id},${t.id})"><i class="fa-solid fa-file-lines"></i> 查看BP</button>
+              <button class="btn btn-success btn-xs" onclick="confirmMatch(${m.id},${t.id})" ${(!bpViewed||atCapacity)?'disabled':''}>${!bpViewed?'<i class="fa-solid fa-eye-slash"></i> 请先查看BP':(atCapacity?'<i class="fa-solid fa-ban"></i> 名额已满':'<i class="fa-solid fa-check"></i> 确认配对')}</button>
+              <button class="btn btn-danger btn-xs" onclick="rejectApplication(${m.id},${t.id})"><i class="fa-solid fa-xmark"></i> 拒绝</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="sub-section">
+        <h4 style="font-size:1rem;"><i class="fa-solid fa-handshake" style="color:#2e7d32;"></i> 已配对团队（${confirmedTeams.length} / ${max}）</h4>
+        ${confirmedTeams.length===0?'<div class="empty-hint" style="padding:12px;">暂无已配对团队</div>':confirmedTeams.map(t=>{
+          const pf=t.projectFile;
+          const displayFile=(pf&&pf.name)?pf.name:(t.bpFileName||'暂无');
+          return `<div class="match-item" style="padding:12px;font-size:0.9rem;justify-content:space-between;flex-wrap:wrap;"><div><i class="fa-solid fa-circle-check"></i> <span class="team-name">${t.name}</span> — 队长：${t.captain||'未填写'} | 成员(${(t.members||[]).length}人)</div><button class="btn btn-ghost btn-xs" onclick="viewBP(${m.id},${t.id})"><i class="fa-solid fa-file-lines"></i> 查看BP</button></div>`;
+        }).join('')}
+      </div>`;
+    return;
+  }
+
+  // ---- Student view: only own team card ----
+  if(currentRole === 'student') {
+    if(sectionTitle) sectionTitle.innerHTML = '<i class="fa-solid fa-user"></i> 我的团队';
+    const t = getTeam(currentStudentTeamId);
+    if(!t){container.innerHTML='<div class="empty-hint" style="padding:20px;text-align:center;">未找到你的团队信息</div>';return}
+    container.innerHTML = renderStudentTeamCard(t);
+    return;
+  }
+
+  // ---- Staff view: all teams with full details ----
+  if(sectionTitle) sectionTitle.innerHTML = '<i class="fa-solid fa-people-group"></i> 学生团队列表';
+  if(teams.length===0){container.innerHTML='<div class="empty-hint" style="padding:20px;text-align:center;">暂无学生团队，请先创建</div>';return}
+
+  container.innerHTML = teams.map(t=>{
+    let statusBadge='';
+    if(t.status==='none')statusBadge='<span class="badge badge-none">未选择导师</span>';
+    else if(t.status==='pending'){const m=t.appliedMentor?getMentor(t.appliedMentor):null;statusBadge=`<span class="badge badge-pending"><i class="fa-solid fa-spinner"></i> 申请中${m?'（'+m.name+'）':''}</span>`}
+    else if(t.status==='confirmed'){const m=getMentor(t.confirmedMentor);statusBadge=`<span class="badge badge-confirmed"><i class="fa-solid fa-check-circle"></i> 已配对：${m?m.name:'未知'}</span>`}
+
+    const pf = t.projectFile;
+    const displayFile = (pf&&pf.name) ? pf.name : (t.bpFileName||'暂无');
+
+    // 志愿详情
+    let prefsHtml = '<div class="empty-hint">未填写志愿</div>';
+    if(t.preferences&&t.preferences.length>0){
+      prefsHtml = t.preferences.sort((a,b)=>a.priority-b.priority).map(p=>{
+        const m=getMentor(p.mentorId);
+        const statusLabels={pending:'<span style="color:#e65100;">⏳ 待确认</span>',rejected:'<span style="color:#c62828;">❌ 已拒绝</span>',accepted:'<span style="color:#2e7d32;">✅ 已配对</span>'};
+        const reasonLabels={rejected_by_mentor:'（导师拒绝）',mentor_full:'（导师满员）',auto_cancelled:'（其他志愿已确认）',mentor_gone:'（导师已删除）'};
+        return `<div class="pref-line">${['','🥇','🥈','🥉'][p.priority]} 第${p.priority}志愿：<span class="mentor-name">${m?m.name:'已删除'}</span> — ${statusLabels[p.status]||p.status} ${p.reason?reasonLabels[p.reason]||'':''}</div>`;
+      }).join('');
+    }
+
+    // Staff操作按钮
+    let actionHtml = '';
+    if(t.status==='confirmed'){
+      actionHtml=`<button class="btn btn-warning btn-sm" onclick="unpairTeam(${t.id})"><i class="fa-solid fa-link-slash"></i> 解除配对</button>
+        <button class="btn btn-outline btn-sm" onclick="deleteTeam(${t.id})"><i class="fa-solid fa-trash"></i> 删除</button>`;
+    }else{
+      const mentorOpts=mentors.map(m=>`<option value="${m.id}">${m.name} — ${m.field}</option>`).join('');
+      actionHtml=`<select id="staffSelect_${t.id}" style="min-width:150px;">${mentorOpts}</select>
+        <button class="btn btn-primary btn-sm" onclick="staffApplyMentor(${t.id})"><i class="fa-solid fa-paper-plane"></i> 申请</button>
+        <button class="btn btn-outline btn-sm" onclick="deleteTeam(${t.id})"><i class="fa-solid fa-trash"></i> 删除</button>`;
+    }
+
+    return`<div class="team-detail-card">
+      <div class="td-header">
+        <h4><i class="fa-solid fa-users"></i> ${t.name}</h4>
+        ${statusBadge}
+      </div>
+      <div class="td-info"><i class="fa-solid fa-user"></i> 队长：${t.captain||'未填写'} | <i class="fa-solid fa-people-group"></i> 成员(${(t.members||[]).length}人)：${(t.members||[]).join('、')}</div>
+      <div class="td-info"><i class="fa-solid fa-building-columns"></i> 院校：${t.school||'未填写'} | <i class="fa-solid fa-graduation-cap"></i> 专业：${t.major||'未填写'}</div>
+      <div class="td-info"><i class="fa-solid fa-file-lines"></i> BP文件：<strong>${displayFile}</strong>${pf&&pf.base64?` <span style="color:#43a047;">（已上传）</span>`:` <span style="color:#999;">（预设文件名）</span>`}</div>
+      ${t.bio?`<div class="td-info"><i class="fa-solid fa-align-left"></i> 简介：${t.bio}</div>`:''}
+      <div class="td-prefs"><strong><i class="fa-solid fa-list-ol"></i> 志愿详情：</strong>${prefsHtml}</div>
+      <div class="td-actions">${actionHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function refreshAll(){
+  const dashboard=document.getElementById('dashboard');
+  dashboard.style.display=(currentRole==='staff')?'':'none';
+  const mentorForm=document.getElementById('mentorCreateForm');
+  const teamForm=document.getElementById('teamCreateForm');
+  if(mentorForm)mentorForm.style.display=(currentRole==='staff')?'':'none';
+  if(teamForm)teamForm.style.display=(currentRole==='staff')?'':'none';
+  if(currentRole==='staff'){renderStats();updateChart()}
+  renderMentors();renderTeams();
+}
+
+function switchRole(role){
+  currentRole=role;
+  const roleNames={staff:'工作人员',mentor:'导师',student:'学生'};
+  const roleIcons={staff:'fa-user-tie',mentor:'fa-user-graduate',student:'fa-user'};
+  const indicator=document.getElementById('roleIndicator');let extra='';
+  if(role==='mentor'){const m=getMentor(currentMentorId);extra=m?`（${m.name}）`:''}
+  else if(role==='student'){const t=getTeam(currentStudentTeamId);extra=t?`（${t.name}）`:''}
+  if(indicator)indicator.innerHTML=`<i class="fa-solid ${roleIcons[role]}"></i> 当前身份：<strong>${roleNames[role]}${extra}</strong>`;
+  document.querySelectorAll('.role-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.role===role));
+  refreshAll();
+}
+
+// ==================== ACTIONS ====================
+function confirmMatch(mentorId, teamId){
+  const mentor=getMentor(mentorId),team=getTeam(teamId);
+  if(!mentor||!team)return;
+
+  // 检查BP是否已被查看
+  const bpKey = `${mentorId}_${teamId}`;
+  if(!bpViewedMap[bpKey]){
+    showToast('请先查看该团队的BP文件后再确认配对', 'warning');
+    return;
+  }
+
+  // 容量检查
+  if(mentor.confirmedMatches.length >= (mentor.maxTeams||3)){
+    showToast(`导师 ${mentor.name} 已达到可带团队上限（${mentor.maxTeams}个），无法确认`, 'error');
+    return;
+  }
+
+  // 从所有导师的待处理列表中移除
+  mentors.forEach(m=>{m.pendingApplications=m.pendingApplications.filter(id=>id!==teamId)});
+  if(!mentor.confirmedMatches.includes(teamId))mentor.confirmedMatches.push(teamId);
+
+  // 更新偏好：接受匹配的那个，拒绝/取消其他所有
+  if(team.preferences&&team.preferences.length>0){
+    team.preferences.forEach(p=>{
+      if(p.mentorId===mentorId){p.status='accepted';p.reason=''}
+      else{p.status='rejected';p.reason='auto_cancelled'}
+    });
+  }
+  team.status='confirmed';team.appliedMentor=null;team.confirmedMentor=mentorId;
+
+  // 清除BP查看记录
+  delete bpViewedMap[bpKey];
+
+  showToast(`${team.name} 已与导师 ${mentor.name} 配对成功！`, 'success');
+  refreshAll();
+}
+
+function rejectApplication(mentorId, teamId){
+  const mentor=getMentor(mentorId),team=getTeam(teamId);
+  if(!mentor||!team)return;
+  mentor.pendingApplications=mentor.pendingApplications.filter(id=>id!==teamId);
+
+  // 查找并更新对应的偏好
+  let rejectedPriority=0;
+  if(team.preferences){
+    const pref=team.preferences.find(p=>p.mentorId===mentorId&&p.status==='pending');
+    if(pref){pref.status='rejected';pref.reason='rejected_by_mentor';rejectedPriority=pref.priority}
+  }
+
+  // 清除BP查看记录
+  const bpKey = `${mentorId}_${teamId}`;
+  delete bpViewedMap[bpKey];
+
+  // 自动顺延到下一志愿
+  if(rejectedPriority>0) autoShiftApplication(teamId, rejectedPriority);
+
+  // 检查是否还有其他待处理的偏好
+  const hasOtherPending=team.preferences&&team.preferences.some(p=>p.status==='pending');
+  if(hasOtherPending){team.status='pending';const np=team.preferences.find(p=>p.status==='pending');team.appliedMentor=np?np.mentorId:null}
+  else{team.status='none';team.appliedMentor=null}
+  team.confirmedMentor=null;
+  showToast(`已拒绝 ${team.name} 的申请`, 'warning');
+  refreshAll();
+}
+
+// 工作人员视角：为团队申请导师（单申请模式）
+function staffApplyMentor(teamId){
+  const team=getTeam(teamId);if(!team)return;
+  const select=document.getElementById(`staffSelect_${teamId}`);if(!select)return;
+  const mentorId=parseInt(select.value);const mentor=getMentor(mentorId);if(!mentor)return;
+  if(team.status==='confirmed'){showToast('已配对的团队无法重新申请，请先解除配对','warning');return}
+  if(team.status==='pending'&&team.appliedMentor===mentorId){showToast(`已向导师 ${mentor.name} 提交过申请`,'info');return}
+  // 清除旧申请
+  if(team.appliedMentor!==null){const om=getMentor(team.appliedMentor);if(om)om.pendingApplications=om.pendingApplications.filter(id=>id!==teamId)}
+  // 清除旧偏好
+  team.preferences=[{mentorId,priority:1,status:'pending',reason:''}];
+  if(!mentor.pendingApplications.includes(teamId))mentor.pendingApplications.push(teamId);
+  team.status='pending';team.appliedMentor=mentorId;team.confirmedMentor=null;
+  showToast(`已向导师 ${mentor.name} 提交申请！`,'success');refreshAll();
+}
+
+function applyMentor(teamId){
+  // 保留旧版兼容
+  staffApplyMentor(teamId);
+}
+
+function unpairTeam(teamId){
+  const team=getTeam(teamId);if(!team||team.status!=='confirmed')return;
+  const mentor=getMentor(team.confirmedMentor);if(mentor)mentor.confirmedMatches=mentor.confirmedMatches.filter(id=>id!==teamId);
+  const mn=mentor?mentor.name:'未知';
+  // 清除该团队相关的BP查看记录
+  Object.keys(bpViewedMap).forEach(k=>{if(k.endsWith(`_${teamId}`))delete bpViewedMap[k]});
+  team.status='none';team.appliedMentor=null;team.confirmedMentor=null;
+  if(team.preferences)team.preferences=[];
+  showToast(`${team.name} 已解除与导师 ${mn} 的配对`,'info');refreshAll();
+}
+
+function deleteTeam(teamId){
+  const team=getTeam(teamId);if(!team)return;
+  mentors.forEach(m=>{m.pendingApplications=m.pendingApplications.filter(id=>id!==teamId);m.confirmedMatches=m.confirmedMatches.filter(id=>id!==teamId)});
+  // 清除BP查看记录
+  Object.keys(bpViewedMap).forEach(k=>{if(k.endsWith(`_${teamId}`))delete bpViewedMap[k]});
+  teams=teams.filter(t=>t.id!==teamId);
+  showToast(`团队 ${team.name} 已删除`,'warning');refreshAll();
+}
+
+function createTeam(){
+  const ni=document.getElementById('newTeamName'),ci=document.getElementById('newTeamCaptain'),bi=document.getElementById('newTeamBio');
+  const name=ni.value.trim();if(!name){showToast('请输入团队名称','error');return}
+  teams.push({id:nextTeamId++,name,captain:ci.value.trim(),members:[ci.value.trim()].filter(Boolean),school:'北京中关村学院等',major:'人工智能',bpFileName:'暂无',bpFileBase64:null,bio:bi.value.trim(),status:'none',appliedMentor:null,confirmedMentor:null,preferences:[],projectFile:null});
+  ni.value='';ci.value='';bi.value='';showToast(`团队 "${name}" 创建成功！`,'success');refreshAll();
+}
+
+function createMentor(){
+  const ni=document.getElementById('newMentorName'),fi=document.getElementById('newMentorField'),bi=document.getElementById('newMentorBio');
+  const name=ni.value.trim();if(!name){showToast('请输入导师姓名','error');return}
+  const colors=['#7c4dff','#e91e90','#0097a7','#ff6f00','#43a047','#5c6bc0','#00bcd4','#ff5722'];
+  mentors.push({id:nextMentorId++,name,field:fi.value.trim()||'未填写',bio:bi.value.trim()||'暂无简介',pendingApplications:[],confirmedMatches:[],avatarColor:colors[(nextMentorId-1)%colors.length],maxTeams:3,contact:''});
+  ni.value='';fi.value='';bi.value='';showToast(`导师 "${name}" 添加成功！`,'success');refreshAll();
+}
+
+function exportCSV(){
+  const rows=[['导师姓名','配对团队名称','队长','成员数','导出时间']];
+  const now=new Date().toLocaleString('zh-CN',{hour12:!1});
+  mentors.forEach(m=>{m.confirmedMatches.forEach(tid=>{const t=getTeam(tid);if(t)rows.push([m.name,t.name,t.captain||'',String((t.members||[]).length),now])})});
+  if(rows.length===1){showToast('暂无配对数据可导出','warning');return}
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`AI共创营_配对明细_${Date.now()}.csv`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showToast(`已导出 ${rows.length-1} 条配对记录`,'success');
+}
+
+// ==================== STUDENT: EDIT / UPLOAD / PREFERENCES ====================
+let pendingUploadTeamId=null;
+
+function openEditTeamModal(teamId){
+  const team=getTeam(teamId);if(!team)return;
+  document.getElementById('editTeamName').value=team.name;
+  document.getElementById('editTeamCaptain').value=team.captain||'';
+  document.getElementById('editTeamBio').value=team.bio||'';
+  document.getElementById('saveEditBtn').onclick=function(){saveTeamEdit(teamId)};
+  document.getElementById('editModalOverlay').classList.remove('hidden');
+}
+function closeEditModal(){document.getElementById('editModalOverlay').classList.add('hidden')}
+function saveTeamEdit(teamId){
+  const team=getTeam(teamId);if(!team)return;
+  const name=document.getElementById('editTeamName').value.trim();if(!name){showToast('团队名称不能为空','error');return}
+  team.name=name;team.captain=document.getElementById('editTeamCaptain').value.trim();team.bio=document.getElementById('editTeamBio').value.trim();
+  closeEditModal();showToast('团队信息已更新','success');refreshAll();
+}
+function uploadProjectFile(teamId){pendingUploadTeamId=teamId;document.getElementById('hiddenFileInput').click()}
+function handleFileUpload(event){
+  const file=event.target.files[0];if(!file||!pendingUploadTeamId)return;
+  const team=getTeam(pendingUploadTeamId);if(!team)return;
+  if(file.size>10*1024*1024){showToast('文件大小不能超过 10MB','error');event.target.value='';return}
+  const reader=new FileReader();
+  reader.onload=function(e){team.projectFile={name:file.name,base64:e.target.result};showToast(`项目计划书 "${file.name}" 上传成功！`,'success');refreshAll()};
+  reader.readAsDataURL(file);event.target.value='';
+}
+
+// BP文件预览（学生/工作人员在新标签页中打开Base64文件）
+function previewFile(teamId){
+  const team=getTeam(teamId);if(!team||!team.projectFile||!team.projectFile.base64){showToast('暂无已上传文件可预览','warning');return}
+  const w=window.open('','_blank');if(w){w.document.write(`<iframe src="${team.projectFile.base64}" style="width:100%;height:100%;border:none;"></iframe>`);w.document.title=team.projectFile.name}
+}
+
+function savePreferences(teamId){
+  const team=getTeam(teamId);if(!team||team.status==='confirmed')return;
+  // 清除该团队在所有导师处的旧申请
+  mentors.forEach(m=>{m.pendingApplications=m.pendingApplications.filter(id=>id!==teamId)});
+  // 清除旧的BP查看记录
+  Object.keys(bpViewedMap).forEach(k=>{if(k.endsWith(`_${teamId}`))delete bpViewedMap[k]});
+  if(!team.preferences)team.preferences=[];team.preferences=[];
+  let hasAny=false;const selectedIds=[];
+  for(let priority=1;priority<=3;priority++){
+    const select=document.getElementById(`pref_${teamId}_${priority}`);
+    const mentorId=select?parseInt(select.value):null;
+    if(mentorId&&!isNaN(mentorId)){
+      if(selectedIds.includes(mentorId)){showToast(`${['','第一','第二','第三'][priority]}志愿与前面重复，已跳过`,'warning');continue}
+      selectedIds.push(mentorId);
+      const mentor=getMentor(mentorId);
+      // 检查导师容量
+      if(mentor&&mentor.confirmedMatches.length>=(mentor.maxTeams||3)){
+        team.preferences.push({mentorId,priority,status:'rejected',reason:'mentor_full'});
+        showToast(`导师 ${mentor.name} 名额已满，该志愿将无法被确认`,'warning');
+      }else{
+        team.preferences.push({mentorId,priority,status:'pending',reason:''});
+        if(mentor&&!mentor.pendingApplications.includes(teamId))mentor.pendingApplications.push(teamId);
+      }
+      hasAny=true;
+    }
+  }
+  if(!hasAny){team.status='none';team.appliedMentor=null;showToast('已清除所有志愿','info')}
+  else{team.status='pending';team.appliedMentor=team.preferences.find(p=>p.status==='pending')?.mentorId||null;const names=team.preferences.map(p=>getMentor(p.mentorId)?.name||'未知').join('、');showToast(`志愿已保存！已向 ${names} 发出申请`,'success')}
+  refreshAll();
+}
+
+function renderStudentTeamCard(t){
+  const isConfirmed=t.status==='confirmed';
+  const priorityLabels=['第一志愿','第二志愿','第三志愿'];
+  const priorityColors=['pref-1','pref-2','pref-3'];
+  const medals=['\u{1F947}','\u{1F948}','\u{1F949}'];
+  let prefsHtml='';
+  for(let i=0;i<3;i++){
+    const existingPref=(t.preferences||[]).find(p=>p.priority===i+1);
+    const selectedMentorId=existingPref?existingPref.mentorId:'';
+    const prefStatus=existingPref?existingPref.status:'';
+    const prefReason=existingPref?existingPref.reason:'';
+    const usedIds=(t.preferences||[]).filter(p=>p.priority!==i+1&&p.mentorId).map(p=>p.mentorId);
+    const options=mentors.map(m=>{const disabled=usedIds.includes(m.id)?'disabled':'';const sel=m.id===selectedMentorId?'selected':'';return`<option value="${m.id}" ${sel} ${disabled}>${m.name} — ${m.field}${disabled?' (已选)':''}</option>`}).join('');
+    let statusHtml='';
+    if(prefStatus==='pending')statusHtml='<span class="pref-status pending"><i class="fa-solid fa-clock"></i> 待确认</span>';
+    else if(prefStatus==='rejected'){
+      if(prefReason==='mentor_full')statusHtml='<span class="pref-status rejected"><i class="fa-solid fa-ban"></i> 导师满员</span>';
+      else if(prefReason==='auto_cancelled')statusHtml='<span class="pref-status rejected"><i class="fa-solid fa-circle-stop"></i> 已失效（其他志愿已确认）</span>';
+      else statusHtml='<span class="pref-status rejected"><i class="fa-solid fa-xmark"></i> 被拒绝</span>';
+    }else if(prefStatus==='accepted')statusHtml='<span class="pref-status accepted"><i class="fa-solid fa-check-circle"></i> 已配对</span>';
+    prefsHtml+=`<div class="pref-row ${priorityColors[i]} ${isConfirmed?'disabled':''}"><span class="pref-label">${medals[i]} ${priorityLabels[i]}</span><select id="pref_${t.id}_${i+1}" ${isConfirmed?'disabled':''}><option value="">-- 不选择 --</option>${options}</select>${statusHtml}</div>`;
+  }
+  // 文件区域
+  const pf=t.projectFile;
+  let fileHtml='';
+  if(pf&&pf.name){
+    fileHtml=`<div class="file-upload-area"><span class="file-name"><i class="fa-solid fa-file-lines"></i> ${pf.name} <span style="color:#43a047;font-size:0.75rem;">（已上传）</span></span>${!isConfirmed?`<button class="btn btn-ghost btn-sm" onclick="uploadProjectFile(${t.id})"><i class="fa-solid fa-upload"></i> 重新上传</button>`:''}</div>`;
+  }else{
+    fileHtml=`<div class="file-upload-area"><span class="file-name" style="color:#bbb;"><i class="fa-solid fa-cloud-arrow-up"></i> 尚未上传项目计划书</span>${!isConfirmed?`<button class="btn btn-ghost btn-sm" onclick="uploadProjectFile(${t.id})"><i class="fa-solid fa-upload"></i> 上传</button>`:''}</div>`;
+  }
+  // 预设BP文件名提示
+  if(t.bpFileName&&t.bpFileName!=='暂无'&&t.bpFileName!=='晚上产出一个'&&!(pf&&pf.name)){
+    fileHtml+=`<div style="font-size:0.78rem;color:#999;margin-bottom:8px;"><i class="fa-solid fa-circle-info"></i> 预设BP文件名：${t.bpFileName}（请上传实际文件）</div>`;
+  }else if(t.bpFileName&&(t.bpFileName==='暂无'||t.bpFileName==='晚上产出一个')){
+    fileHtml+=`<div style="font-size:0.78rem;color:#ff9800;margin-bottom:8px;"><i class="fa-solid fa-circle-info"></i> 初始BP状态：${t.bpFileName}</div>`;
+  }
+
+  let statusBadge='';
+  if(t.status==='none')statusBadge='<span class="badge badge-none">未选择导师</span>';
+  else if(t.status==='pending')statusBadge='<span class="badge badge-pending"><i class="fa-solid fa-spinner"></i> 等待导师确认</span>';
+  else if(t.status==='confirmed'){const cm=getMentor(t.confirmedMentor);statusBadge=`<span class="badge badge-confirmed"><i class="fa-solid fa-check-circle"></i> 已配对：${cm?cm.name:'未知'}</span>`}
+
+  let actionHtml=isConfirmed?`<button class="btn btn-warning btn-sm" onclick="unpairTeam(${t.id})"><i class="fa-solid fa-link-slash"></i> 解除配对</button>`:`<button class="btn btn-primary btn-sm" onclick="savePreferences(${t.id})"><i class="fa-solid fa-save"></i> 保存志愿</button>`;
+
+  return`<div class="team-card" style="border:2px solid #c5cae9;">
+    <div class="team-header">
+      <h3><i class="fa-solid fa-users"></i> ${t.name}</h3>
+      <div style="display:flex;align-items:center;gap:8px;">${statusBadge}${!isConfirmed?`<button class="btn btn-ghost btn-sm" onclick="openEditTeamModal(${t.id})"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>`:''}</div>
+    </div>
+    <div class="team-captain"><i class="fa-solid fa-user"></i> 队长：${t.captain||'未填写'} | <i class="fa-solid fa-people-group"></i> 成员(${(t.members||[]).length}人)：${(t.members||[]).join('、')}</div>
+    <div class="team-captain"><i class="fa-solid fa-building-columns"></i> ${t.school||'未填写'} | <i class="fa-solid fa-graduation-cap"></i> ${t.major||'未填写'}</div>
+    <div class="team-bio">${t.bio||'暂无简介'}</div>
+    <div class="sub-section"><h4><i class="fa-solid fa-file-lines" style="color:#5c6bc0;"></i> 项目计划书</h4>${fileHtml}</div>
+    <div class="sub-section"><h4><i class="fa-solid fa-list-ol" style="color:#e65100;"></i> 导师志愿选择</h4>${prefsHtml}</div>
+    <div class="team-actions" style="margin-top:8px;">${actionHtml}</div>
+  </div>`;
+}
+
+// ==================== MENTOR: EDIT PROFILE ====================
+function openMentorEditModal(mentorId){
+  const mentor=getMentor(mentorId);if(!mentor)return;
+  document.getElementById('editMentorName').value=mentor.name;
+  document.getElementById('editMentorField').value=mentor.field||'';
+  document.getElementById('editMentorBio').value=mentor.bio||'';
+  document.getElementById('editMentorContact').value=mentor.contact||'';
+  document.getElementById('editMentorMaxTeams').value=mentor.maxTeams||3;
+  document.getElementById('saveMentorEditBtn').onclick=function(){saveMentorEdit(mentorId)};
+  document.getElementById('mentorEditModalOverlay').classList.remove('hidden');
+}
+function closeMentorEditModal(){document.getElementById('mentorEditModalOverlay').classList.add('hidden')}
+function saveMentorEdit(mentorId){
+  const mentor=getMentor(mentorId);if(!mentor)return;
+  const name=document.getElementById('editMentorName').value.trim();if(!name){showToast('导师姓名不能为空','error');return}
+  const maxTeams=parseInt(document.getElementById('editMentorMaxTeams').value)||3;
+  if(maxTeams<1||maxTeams>3){showToast('可带团队数量需在 1-3 之间','error');return}
+  if(maxTeams<mentor.confirmedMatches.length){showToast(`当前已配对 ${mentor.confirmedMatches.length} 个团队，上限不能低于此数`,'error');return}
+  mentor.name=name;
+  mentor.field=document.getElementById('editMentorField').value.trim();
+  mentor.bio=document.getElementById('editMentorBio').value.trim();
+  mentor.contact=document.getElementById('editMentorContact').value.trim();
+  mentor.maxTeams=maxTeams;
+  closeMentorEditModal();showToast('导师资料已更新','success');
+  if(currentRole==='mentor'&&currentMentorId===mentorId){switchRole('mentor')}else{refreshAll()}
+}
+
+// ==================== INIT ====================
+document.getElementById('loginOverlay').classList.remove('hidden');selectLoginRole('staff');
+document.getElementById('newTeamName').addEventListener('keydown',function(e){if(e.key==='Enter')createTeam()});
+document.getElementById('newTeamCaptain').addEventListener('keydown',function(e){if(e.key==='Enter')createTeam()});
+document.getElementById('newTeamBio').addEventListener('keydown',function(e){if(e.key==='Enter')createTeam()});
+document.getElementById('newMentorName').addEventListener('keydown',function(e){if(e.key==='Enter')createMentor()});
+document.getElementById('newMentorField').addEventListener('keydown',function(e){if(e.key==='Enter')createMentor()});
+document.getElementById('newMentorBio').addEventListener('keydown',function(e){if(e.key==='Enter')createMentor()});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!document.getElementById('loginOverlay').classList.contains('hidden'))doLogin()});
+
+// 点击模态框遮罩关闭
+document.getElementById('editModalOverlay').addEventListener('click',function(e){if(e.target===this)closeEditModal()});
+document.getElementById('mentorEditModalOverlay').addEventListener('click',function(e){if(e.target===this)closeMentorEditModal()});
+document.getElementById('bpViewOverlay').addEventListener('click',function(e){if(e.target===this)closeBPView()});
+</script>
+</body>
+</html>
